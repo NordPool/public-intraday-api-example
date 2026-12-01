@@ -93,7 +93,6 @@ public class StompFrameHandlerImpl implements StompFrameHandler {
     }
 
     // Market configuration (tick size and lot size) is keyed by market type, e.g. "XBID" or "Local".
-    // Only market types the user has portfolios in are present, so the map may be empty or missing.
     private void logMarketConfiguration(String subscription, List<Object> configurationRows) {
         for (var row : configurationRows) {
             var marketConfiguration = ((ConfigurationRow) row).getMarketConfiguration();
