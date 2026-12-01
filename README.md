@@ -34,6 +34,8 @@ Finally, run the solution with **gradle run** command or by run a startup class 
 The program will create two parallel connections that targets both: **Market data** web service and **Trading** web service.
 Each connection subscribes to several example topics. It also provides an example of sending messages to Intraday platform.
 
+The [configuration](https://developers.nordpoolgroup.com/reference/configuration) topic now includes `marketConfiguration`, which contains the tick size and lot size per market type (e.g. `XBID`, `Local`). The example logs these values when a configuration message is received.
+
 Every communication step, its results or exceptions are printed in console output window.~~~~
 
 The sequence of actions are located in [AppListener.java](src/main/java/nps/id/publicapi/java/client/startup/AppListener.java) source code, which is triggered once the program has started.
