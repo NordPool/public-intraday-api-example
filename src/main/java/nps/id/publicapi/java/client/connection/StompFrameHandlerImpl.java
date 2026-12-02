@@ -2,6 +2,7 @@ package nps.id.publicapi.java.client.connection;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.TypeFactory;
+import com.nordpool.id.publicapi.v1.ConfigurationRow;
 import nps.id.publicapi.java.client.connection.enums.WebSocketClientTarget;
 import nps.id.publicapi.java.client.connection.extensions.StompHeadersExtensions;
 import nps.id.publicapi.java.client.connection.storage.SimpleCacheStorage;
@@ -68,6 +69,10 @@ public class StompFrameHandlerImpl implements StompFrameHandler {
                 simpleCacheStorage
                         .setCache(typeClass.getName(), message, false);
 
+                if (typeClass == ConfigurationRow.class) {
+                    logMarketConfiguration(subscription, message);
+                }
+
                 responseString = objectMapper.writeValueAsString(message);
                 LOGGER.info("[{}][Frame({}):ResponseType] {}", clientTarget, subscription, typeClass);
             } else {
@@ -84,6 +89,30 @@ public class StompFrameHandlerImpl implements StompFrameHandler {
         }
         catch (Exception e) {
             LOGGER.error("[{}][Frame({}):Error] {}", clientTarget, subscription, e.getMessage());
+        }
+    }
+
+    // Market configuration (tick size and lot size) is keyed by market type, e.g. "XBID" or "Local".
+    private void logMarketConfiguration(String subscription, List<Object> configurationRows) {
+        for (var row : configurationRows) {
+            var marketConfiguration = ((ConfigurationRow) row).getMarketConfiguration();
+            if (marketConfiguration == null || marketConfiguration.isEmpty()) {
+                LOGGER.info("[{}][Frame({}):MarketConfiguration] No market configuration received", clientTarget, subscription);
+                continue;
+            }
+
+            marketConfiguration.forEach((marketType, configuration) -> {
+                if (configuration == null) {
+                    LOGGER.info("[{}][Frame({}):MarketConfiguration] marketType={}, no tick size and lot size received", clientTarget, subscription, marketType);
+                    return;
+                }
+                LOGGER.info("[{}][Frame({}):MarketConfiguration] marketType={}, tickSize={}, lotSize={}",
+                        clientTarget,
+                        subscription,
+                        marketType,
+                        configuration.getTickSize(),
+                        configuration.getLotSize());
+            });
         }
     }
 }
